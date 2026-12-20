@@ -2,6 +2,9 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 import { modelById } from "@tokentrim/shared";
 import type { LeverName, WorkloadLine, WorkloadResult } from "@tokentrim/shared";
 
+// Meterline is fictional, so this is a placeholder contact link. Replace it with a real booking URL.
+const BOOKING_URL = "mailto:sales@meterline.example?subject=LLM%20cost%20review";
+
 const LEVER_LABELS: Record<LeverName, string> = {
   downgrade: "Model downgrade",
   routing: "Routing",
@@ -23,9 +26,10 @@ interface Props {
   result: WorkloadResult;
   lines: WorkloadLine[];
   onBack: () => void;
+  backLabel?: string;
 }
 
-export function Results({ result, lines, onBack }: Props) {
+export function Results({ result, lines, onBack, backLabel }: Props) {
   const levers = (Object.keys(LEVER_LABELS) as LeverName[]).map((k) => ({
     key: k,
     name: LEVER_LABELS[k],
@@ -52,21 +56,30 @@ export function Results({ result, lines, onBack }: Props) {
       {result.verdict === "meterline" && (
         <div className="banner" role="note">
           <strong>Savings this large are worth a conversation.</strong> Meterline sells
-          committed-use capacity and routing for exactly this kind of workload.
-          <div className="row"><button type="button" disabled>Book a call (wired up on Day 5)</button></div>
+          committed-use capacity and routing for exactly this kind of workload, and can help you
+          capture more of these savings.
+          <div className="row">
+            <a href={BOOKING_URL}>
+              <button type="button">Talk to Meterline</button>
+            </a>
+          </div>
         </div>
       )}
       {result.verdict === "efficient" && (
         <div className="banner honest" role="note">
           <strong>Your setup is already efficient.</strong> We found under $50 a month in
-          savings, so we won&apos;t invent more. We can tell you when prices drop for your stack.
-          <div className="row"><button type="button" className="secondary" disabled>Notify me (wired up on Day 5)</button></div>
+          savings, so we won&apos;t invent more. Leave your email below and we&apos;ll tell you
+          when prices drop for your stack.
         </div>
       )}
 
       <section className="card">
         <h2>Where the savings come from</h2>
-        <div role="img" aria-label="Bar chart of monthly savings per lever" style={{ width: "100%", height: 260 }}>
+        <div
+          role="img"
+          aria-label="Bar chart of monthly savings per lever"
+          style={{ width: "100%", height: 260 }}
+        >
           <ResponsiveContainer>
             <BarChart data={levers}>
               <CartesianGrid strokeDasharray="3 3" />
@@ -79,7 +92,9 @@ export function Results({ result, lines, onBack }: Props) {
         </div>
         <ul>
           {levers.map((l) => (
-            <li key={l.key}>{l.name}: {usd(l.savings)} per month</li>
+            <li key={l.key}>
+              {l.name}: {usd(l.savings)} per month
+            </li>
           ))}
         </ul>
         <p className="muted">
@@ -92,17 +107,28 @@ export function Results({ result, lines, onBack }: Props) {
         const input = lines.find((l) => l.id === r.lineId);
         return (
           <section className="card" key={r.lineId}>
-            <h2>Line {i + 1}: {input ? nameOf(input.modelId) : ""}</h2>
+            <h2>
+              Line {i + 1}: {input ? nameOf(input.modelId) : ""}
+            </h2>
             <p>
               {usd(r.currentMonthly)} → <strong>{usd(r.optimisedMonthly)}</strong> per month.
               Recommended: <strong>{nameOf(r.recommendedModelId)}</strong>
-              {r.routedToModelId && ` (${Math.round(r.routedShare * 100)}% routed to ${nameOf(r.routedToModelId)})`}.
+              {r.routedToModelId &&
+                ` (${Math.round(r.routedShare * 100)}% routed to ${nameOf(r.routedToModelId)})`}
+              .
             </p>
             <p className="muted">{r.reason}</p>
             <table>
-              <caption className="muted" style={{ textAlign: "left" }}>Top options that meet your quality bar</caption>
+              <caption className="muted" style={{ textAlign: "left" }}>
+                Top options that meet your quality bar
+              </caption>
               <thead>
-                <tr><th>Model</th><th>Monthly cost</th><th>Quality tier</th><th>Trade-off</th></tr>
+                <tr>
+                  <th>Model</th>
+                  <th>Monthly cost</th>
+                  <th>Quality tier</th>
+                  <th>Trade-off</th>
+                </tr>
               </thead>
               <tbody>
                 {r.topOptions.map((o) => (
@@ -110,7 +136,13 @@ export function Results({ result, lines, onBack }: Props) {
                     <td>{nameOf(o.modelId)}</td>
                     <td>{usd(o.monthlyCost)}</td>
                     <td>Tier {o.tier}</td>
-                    <td>{o.tier === 1 ? "Top quality, highest price" : o.tier === 2 ? "Strong, cheaper" : "Cheapest, lower ceiling"}</td>
+                    <td>
+                      {o.tier === 1
+                        ? "Top quality, highest price"
+                        : o.tier === 2
+                          ? "Strong, cheaper"
+                          : "Cheapest, lower ceiling"}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -120,7 +152,9 @@ export function Results({ result, lines, onBack }: Props) {
       })}
 
       <div className="row">
-        <button type="button" className="secondary" onClick={onBack}>← Edit workload</button>
+        <button type="button" className="secondary" onClick={onBack}>
+          {backLabel ?? "← Edit workload"}
+        </button>
       </div>
     </div>
   );
