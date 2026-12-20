@@ -4,6 +4,8 @@ import { APP_NAME } from "@tokentrim/shared";
 import { registerIntake } from "./intake.js";
 import { registerReports } from "./reports.js";
 import { registerShare } from "./share.js";
+import { registerLeads } from "./leads.js";
+
 
 const app = express();
 app.set("trust proxy", 1);
@@ -15,6 +17,7 @@ app.get("/api/health", (_req, res) => {
 
 registerIntake(app);
 registerReports(app);
+registerLeads(app);
 registerShare(app); // keep last: it contains the catch-all page fallback
 
 const port = Number(process.env.PORT) || 3001;
